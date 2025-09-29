@@ -48,9 +48,21 @@ class _UTipState extends State<UTip> {
     }
   }
 
+  double calculateTotalPerPerson() {
+    double totalTip = billAmount * tipPercentage;
+    double totalBill = billAmount + totalTip;
+    return (totalBill / personCount);
+  }
+
+  double calculateTotalTip() {
+    return billAmount * tipPercentage;
+  }
+
   @override
   Widget build(BuildContext context) {
     var theme = Theme.of(context);
+    double totalPerPerson = calculateTotalPerPerson();
+    double totalTip = calculateTotalTip();
 
     return Scaffold(
       appBar: AppBar(title: const Text('UTip')),
@@ -66,21 +78,24 @@ class _UTipState extends State<UTip> {
             ),
             margin: EdgeInsets.all(20),
             padding: EdgeInsets.all(20),
+
             child: Column(
               children: [
+
                 Text(
-                  'Total Per Person',
+                  "Total Per Person",
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: theme.colorScheme.onPrimary,
                   ),
                 ),
 
                 Text(
-                  "\$${((billAmount + tipPercentage * billAmount) / personCount).toStringAsFixed(2)}",
+                  "\$${totalPerPerson.toStringAsFixed(2)}",
                   style: theme.textTheme.displaySmall?.copyWith(
                     color: theme.colorScheme.onPrimary,
                   ),
                 ),
+
               ],
             ),
           ),
@@ -94,6 +109,7 @@ class _UTipState extends State<UTip> {
             padding: EdgeInsets.all(16),
             child: Column(
               children: [
+
                 TextField(
                   decoration: InputDecoration(
                     prefixIcon: Icon(Icons.attach_money),
@@ -115,6 +131,24 @@ class _UTipState extends State<UTip> {
                   theme: theme,
                   onIncrementPerson: incrementPerson,
                   onDecrementPerson: decrementPerson,
+                ),
+
+                // Tip Amount
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+
+                    Text(
+                      "Tip",
+                      style: theme.textTheme.labelLarge,
+                    ),
+
+                    Text(
+                      "\$${totalTip.toStringAsFixed(2)}",
+                      style: theme.textTheme.labelLarge,
+                    ),
+
+                  ],
                 ),
 
                 TipSlider(
