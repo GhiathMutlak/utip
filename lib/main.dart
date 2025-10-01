@@ -1,9 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:utip/model/CalculatorModel.dart';
 import 'package:utip/widgets/PersonCounter.dart';
 import 'package:utip/widgets/TipSlider.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => CalculatorModel())
+      ],
+      child: const MyApp(),
+    )
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -30,39 +39,12 @@ class UTip extends StatefulWidget {
 }
 
 class _UTipState extends State<UTip> {
-  double billAmount = 0.0;
-  int personCount = 1;
-  double tipPercentage = 0.0;
-
-  void incrementPerson() {
-    setState(() {
-      personCount++;
-    });
-  }
-
-  void decrementPerson() {
-    if (personCount > 1) {
-      setState(() {
-        personCount--;
-      });
-    }
-  }
-
-  double calculateTotalPerPerson() {
-    double totalTip = billAmount * tipPercentage;
-    double totalBill = billAmount + totalTip;
-    return (totalBill / personCount);
-  }
-
-  double calculateTotalTip() {
-    return billAmount * tipPercentage;
-  }
 
   @override
   Widget build(BuildContext context) {
     var theme = Theme.of(context);
-    double totalPerPerson = calculateTotalPerPerson();
-    double totalTip = calculateTotalTip();
+
+    CalculatorModel calculatorModel = Provider.of<CalculatorModel>(context);
 
     return Scaffold(
       appBar: AppBar(title: const Text('UTip')),
@@ -90,7 +72,7 @@ class _UTipState extends State<UTip> {
                 ),
 
                 Text(
-                  "\$${totalPerPerson.toStringAsFixed(2)}",
+                  "\$${calculatorModel.calculateTotalPerPerson().toStringAsFixed(2)}",
                   style: theme.textTheme.displaySmall?.copyWith(
                     color: theme.colorScheme.onPrimary,
                   ),
@@ -120,17 +102,15 @@ class _UTipState extends State<UTip> {
                   ),
                   keyboardType: TextInputType.number,
                   onChanged: (value) {
-                    setState(() {
-                      billAmount = value.isEmpty ? 0.0 : double.parse(value);
-                    });
+                    calculatorModel.setBillAmount(double.parse(value));
                   },
                 ),
 
                 PersonCounter(
-                  personCount: personCount,
+                  personCount: calculatorModel.personCount,
                   theme: theme,
-                  onIncrementPerson: incrementPerson,
-                  onDecrementPerson: decrementPerson,
+                  onIncrementPerson: calculatorModel.incrementPerson,
+                  onDecrementPerson: calculatorModel.decrementPerson,
                 ),
 
                 // Tip Amount
@@ -144,7 +124,7 @@ class _UTipState extends State<UTip> {
                     ),
 
                     Text(
-                      "\$${totalTip.toStringAsFixed(2)}",
+                      "\$${calculatorModel.calculateTotalTip().toStringAsFixed(2)}",
                       style: theme.textTheme.labelLarge,
                     ),
 
@@ -152,11 +132,9 @@ class _UTipState extends State<UTip> {
                 ),
 
                 TipSlider(
-                  tipPercentage: tipPercentage,
+                  tipPercentage: calculatorModel.tipPercentage,
                   onTipChanged: (value) {
-                    setState(() {
-                      tipPercentage = value;
-                    });
+                    calculatorModel.setTipPercentage(value);
                   },
                 ),
 
