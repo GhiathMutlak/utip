@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:utip/model/CalculatorModel.dart';
+import 'package:utip/model/ThemeProvider.dart';
 import 'package:utip/widgets/PersonCounter.dart';
 import 'package:utip/widgets/TipSlider.dart';
 
@@ -8,7 +9,8 @@ void main() {
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => CalculatorModel())
+        ChangeNotifierProvider(create: (_) => CalculatorModel()),
+        ChangeNotifierProvider(create: (context) => ThemeProvider())
       ],
       child: const MyApp(),
     )
@@ -23,9 +25,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'UTip',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-      ),
+      theme: Provider.of<ThemeProvider>(context).getCurrentTheme(),
       home: const UTip(),
     );
   }
@@ -45,9 +45,20 @@ class _UTipState extends State<UTip> {
     var theme = Theme.of(context);
 
     CalculatorModel calculatorModel = Provider.of<CalculatorModel>(context);
+    ThemeProvider themeProvider = Provider.of<ThemeProvider>(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('UTip')),
+      appBar: AppBar(
+        title: const Text('UTip'),
+        actions: [
+          IconButton(
+            icon: themeProvider.isDarkTheme ? Icon(Icons.nightlight_round) :  Icon(Icons.wb_sunny),
+            onPressed: () {
+              themeProvider.toggleTheme();
+            },
+          )
+        ],
+      ),
 
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
